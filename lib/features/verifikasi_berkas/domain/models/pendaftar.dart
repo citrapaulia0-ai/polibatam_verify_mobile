@@ -48,6 +48,7 @@ class DokumenPendaftar {
     StatusDokumen? status,
     List<String>? alasanPenolakan,
     String? catatanPenolakan,
+    bool clearCatatanPenolakan = false,
   }) {
     return DokumenPendaftar(
       kode: kode,
@@ -55,7 +56,9 @@ class DokumenPendaftar {
       labelRingkas: labelRingkas,
       status: status ?? this.status,
       alasanPenolakan: alasanPenolakan ?? this.alasanPenolakan,
-      catatanPenolakan: catatanPenolakan ?? this.catatanPenolakan,
+      catatanPenolakan: clearCatatanPenolakan
+          ? null
+          : (catatanPenolakan ?? this.catatanPenolakan),
     );
   }
 }
@@ -232,6 +235,40 @@ class Pendaftar {
         judulHeader: 'SKHU / DAFTAR NILAI',
         labelRingkas: 'SKHU / Daftar Nilai',
         status: StatusDokumen.belum,
+      ),
+    ],
+  );
+
+  /// Dummy T3 · Siap Konfirmasi Tolak (KTP Ditolak, Ijazah Valid, SKHU Valid).
+  static const Pendaftar dummyT3 = Pendaftar(
+    nama: 'Andi Pratama',
+    noPendaftaran: 'PV-2026-000101',
+    peminatan: 'Rekayasa Perangkat Lunak',
+    nik: '2171••••••••0001',
+    tanggalLahir: '12 Mar 2006',
+    asalSekolah: 'SMKN 1 Batam',
+    statusBerkas: StatusBerkas.diajukan,
+    statusKuota: StatusKuota.tersedia,
+    kuotaLabel: 'Sisa 12',
+    dokumen: [
+      DokumenPendaftar(
+        kode: 'KTP',
+        judulHeader: 'KARTU TANDA PENDUDUK',
+        labelRingkas: 'KTP',
+        status: StatusDokumen.ditolak,
+        alasanPenolakan: ['Scan buram / tidak terbaca'],
+      ),
+      DokumenPendaftar(
+        kode: 'Ijazah',
+        judulHeader: 'IJAZAH / SKL',
+        labelRingkas: 'Ijazah',
+        status: StatusDokumen.valid,
+      ),
+      DokumenPendaftar(
+        kode: 'SKHU',
+        judulHeader: 'SKHU / DAFTAR NILAI',
+        labelRingkas: 'SKHU',
+        status: StatusDokumen.valid,
       ),
     ],
   );

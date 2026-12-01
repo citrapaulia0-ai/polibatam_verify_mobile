@@ -11,11 +11,13 @@ class VerifikasiDokumenSection extends StatelessWidget {
     super.key,
     required this.pendaftar,
     required this.onTapDokumen,
+    this.onLongPressDokumen,
     this.showStatusInline = true,
   });
 
   final Pendaftar pendaftar;
   final ValueChanged<int> onTapDokumen;
+  final ValueChanged<int>? onLongPressDokumen;
   final bool showStatusInline;
 
   @override
@@ -52,6 +54,9 @@ class VerifikasiDokumenSection extends StatelessWidget {
                   namaPendaftar: pendaftar.nama,
                   showStatusInline: showStatusInline,
                   onTap: () => onTapDokumen(i),
+                  onLongPress: onLongPressDokumen != null
+                      ? () => onLongPressDokumen!(i)
+                      : null,
                 ),
               ),
               if (i < pendaftar.dokumen.length - 1)
@@ -70,12 +75,14 @@ class _DokumenThumbnailCard extends StatelessWidget {
     required this.namaPendaftar,
     required this.showStatusInline,
     required this.onTap,
+    this.onLongPress,
   });
 
   final DokumenPendaftar dokumen;
   final String namaPendaftar;
   final bool showStatusInline;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +100,7 @@ class _DokumenThumbnailCard extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderRadius: BorderRadius.circular(AppSpacing.radiusControl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

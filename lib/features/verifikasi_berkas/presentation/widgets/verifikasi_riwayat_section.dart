@@ -16,7 +16,13 @@ class VerifikasiRiwayatSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isValid = pendaftar.statusBerkas == StatusBerkas.valid;
+    final isSelesai = pendaftar.statusBerkas != StatusBerkas.diajukan;
+    final defaultWaktu = pendaftar.statusBerkas == StatusBerkas.perluRevisi
+        ? 'Rina Lestari \u00b7 18 Nov 2026 10:42'
+        : 'Disetujui \u00b7 19 Nov 2026 10:42';
+    final defaultDeskripsi = pendaftar.statusBerkas == StatusBerkas.perluRevisi
+        ? 'Berkas Perlu Revisi'
+        : 'Berkas Valid (${pendaftar.jumlahDokumenValid}/${pendaftar.dokumen.length} dokumen) \u00b7 Masuk Kuota';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,7 +33,7 @@ class VerifikasiRiwayatSection extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Padding(
-              padding: EdgeInsets.only(top: 2),
+              padding: EdgeInsets.only(top: AppSpacing.space4),
               child: Icon(
                 Icons.schedule_rounded,
                 size: 16,
@@ -36,19 +42,17 @@ class VerifikasiRiwayatSection extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.space8),
             Expanded(
-              child: isValid
+              child: isSelesai
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          pendaftar.riwayatWaktu ??
-                              'Disetujui \u00b7 19 Nov 2026 10:42',
+                          pendaftar.riwayatWaktu ?? defaultWaktu,
                           style: AppTextStyles.caption,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppSpacing.space4),
                         Text(
-                          pendaftar.riwayatDeskripsi ??
-                              'Berkas Valid (${pendaftar.jumlahDokumenValid}/${pendaftar.dokumen.length} dokumen) \u00b7 Masuk Kuota',
+                          pendaftar.riwayatDeskripsi ?? defaultDeskripsi,
                           style: AppTextStyles.caption.copyWith(
                             color: AppColors.textPrimary,
                           ),

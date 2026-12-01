@@ -9,6 +9,7 @@ import '../../../../core/widgets/pv_bottom_nav.dart';
 import '../../../../core/widgets/pv_button.dart';
 import '../../../../core/widgets/pv_list_item.dart';
 import '../../../../core/widgets/pv_search_field.dart';
+import '../../../fast_verify_berkas/presentation/screens/fast_verify_screen.dart';
 
 /// Filter status pendaftar sesuai P2 · Filter Status Terbuka.
 enum PendaftaranStatusFilter {
@@ -65,6 +66,7 @@ class PendaftaranScreen extends StatefulWidget {
     this.initialQuery = '',
     this.initialStatus = PendaftaranStatusFilter.semua,
     this.initialPeminatan = 'Semua Peminatan',
+    this.showBottomNav = true,
     this.onFastVerify,
     this.onSelectItem,
     this.onBottomNavTap,
@@ -74,6 +76,7 @@ class PendaftaranScreen extends StatefulWidget {
   final String initialQuery;
   final PendaftaranStatusFilter initialStatus;
   final String initialPeminatan;
+  final bool showBottomNav;
   final VoidCallback? onFastVerify;
   final ValueChanged<PendaftaranItem>? onSelectItem;
   final ValueChanged<int>? onBottomNavTap;
@@ -184,35 +187,37 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
         title: 'Pendaftaran',
         showBackButton: false,
       ),
-      bottomNavigationBar: PvBottomNav(
-        currentIndex: 1,
-        items: const [
-          PvBottomNavItem(
-            label: 'Dashboard',
-            icon: Icons.home_outlined,
-            activeIcon: Icons.home_rounded,
-          ),
-          PvBottomNavItem(
-            label: 'Pendaftaran',
-            icon: Icons.assignment_outlined,
-            activeIcon: Icons.assignment_rounded,
-          ),
-          PvBottomNavItem(
-            label: 'Profil',
-            icon: Icons.person_outline_rounded,
-            activeIcon: Icons.person_rounded,
-          ),
-        ],
-        onTap: (index) {
-          if (widget.onBottomNavTap != null) {
-            widget.onBottomNavTap!(index);
-            return;
-          }
-          if (index != 1) {
-            Navigator.of(context).maybePop();
-          }
-        },
-      ),
+      bottomNavigationBar: widget.showBottomNav
+          ? PvBottomNav(
+              currentIndex: 1,
+              items: const [
+                PvBottomNavItem(
+                  label: 'Dashboard',
+                  icon: Icons.home_outlined,
+                  activeIcon: Icons.home_rounded,
+                ),
+                PvBottomNavItem(
+                  label: 'Pendaftaran',
+                  icon: Icons.assignment_outlined,
+                  activeIcon: Icons.assignment_rounded,
+                ),
+                PvBottomNavItem(
+                  label: 'Profil',
+                  icon: Icons.person_outline_rounded,
+                  activeIcon: Icons.person_rounded,
+                ),
+              ],
+              onTap: (index) {
+                if (widget.onBottomNavTap != null) {
+                  widget.onBottomNavTap!(index);
+                  return;
+                }
+                if (index != 1) {
+                  Navigator.of(context).maybePop();
+                }
+              },
+            )
+          : null,
       body: Column(
         children: [
           Container(
@@ -251,7 +256,12 @@ class _PendaftaranScreenState extends State<PendaftaranScreen> {
                       icon: Icons.bolt_rounded,
                       variant: PvButtonVariant.primary,
                       size: PvButtonSize.medium,
-                      onPressed: widget.onFastVerify ?? () {},
+                      onPressed: widget.onFastVerify ??
+                          () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const FastVerifyScreen(),
+                                ),
+                              ),
                     ),
                   ],
                 ),

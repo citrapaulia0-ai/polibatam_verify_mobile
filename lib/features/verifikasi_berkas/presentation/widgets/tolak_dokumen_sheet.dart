@@ -16,18 +16,33 @@ class TolakDokumenResult {
   final String? catatan;
 }
 
-/// T1 & T2 · Bottom sheet penolakan dokumen beserta validasi alasan wajib.
+/// T1 & T2 · Bottom sheet penolakan dokumen yang reusable beserta validasi alasan wajib.
 class TolakDokumenSheet extends StatefulWidget {
   const TolakDokumenSheet({
     super.key,
     required this.jenisDokumen,
+    this.daftarAlasan,
+    this.initialAlasan = const [],
+    this.initialCatatan,
   });
 
   final String jenisDokumen;
+  final List<String>? daftarAlasan;
+  final List<String> initialAlasan;
+  final String? initialCatatan;
+
+  static List<String> defaultAlasanFor(String jenisDokumen) => [
+        'Scan buram / tidak terbaca',
+        'Bukan dokumen $jenisDokumen',
+        'NIK/nama tidak sesuai formulir',
+      ];
 
   static Future<TolakDokumenResult?> show(
     BuildContext context, {
     required String jenisDokumen,
+    List<String>? daftarAlasan,
+    List<String> initialAlasan = const [],
+    String? initialCatatan,
   }) {
     return showModalBottomSheet<TolakDokumenResult>(
       context: context,
@@ -38,7 +53,12 @@ class TolakDokumenSheet extends StatefulWidget {
           top: Radius.circular(AppSpacing.radiusBottomSheet),
         ),
       ),
-      builder: (_) => TolakDokumenSheet(jenisDokumen: jenisDokumen),
+      builder: (_) => TolakDokumenSheet(
+        jenisDokumen: jenisDokumen,
+        daftarAlasan: daftarAlasan,
+        initialAlasan: initialAlasan,
+        initialCatatan: initialCatatan,
+      ),
     );
   }
 
@@ -47,15 +67,20 @@ class TolakDokumenSheet extends StatefulWidget {
 }
 
 class _TolakDokumenSheetState extends State<TolakDokumenSheet> {
-  final TextEditingController _catatanController = TextEditingController();
-  final Set<String> _selectedAlasan = {};
+  late final TextEditingController _catatanController;
+  late final Set<String> _selectedAlasan;
   bool _showValidationError = false;
 
-  List<String> get _kriteria => [
-        'Scan buram / tidak terbaca',
-        'Bukan dokumen ${widget.jenisDokumen}',
-        'NIK/nama tidak sesuai formulir',
-      ];
+  List<String> get _kriteria =>
+      widget.daftarAlasan ??
+      TolakDokumenSheet.defaultAlasanFor(widget.jenisDokumen);
+
+  @override
+  void initState() {
+    super.initState();
+    _catatanController = TextEditingController(text: widget.initialCatatan);
+    _selectedAlasan = Set<String>.from(widget.initialAlasan);
+  }
 
   @override
   void dispose() {

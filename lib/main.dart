@@ -19,6 +19,7 @@ import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/logout_dialog.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
 import 'features/auth/presentation/screens/two_factor_screen.dart';
+import 'features/fast_verify_berkas/fast_verify_berkas.dart';
 import 'features/notifikasi/presentation/screens/notifikasi_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
@@ -42,6 +43,22 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const _PreviewLauncherScreen(),
+      routes: {
+        '/pendaftaran': (_) => const PendaftaranScreen(),
+        '/fast-verify-berkas': (_) => const FastVerifyScreen(),
+        '/fast-verify-berkas/selesai': (_) => const FastVerifySelesaiScreen(
+              validCount: 18,
+              perluRevisiCount: 6,
+            ),
+        '/verifikasi-berkas': (_) =>
+            const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyV1),
+        '/verifikasi-berkas/siap-tolak': (_) =>
+            const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyT3),
+        '/verifikasi-berkas/perlu-revisi': (_) => const VerifikasiBerkasScreen(
+              pendaftar: Pendaftar.dummyT4,
+              showSavedSnackbarOnOpen: true,
+            ),
+      },
     );
   }
 }
@@ -237,6 +254,41 @@ class _PreviewLauncherScreen extends StatelessWidget {
               context,
               const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyV5),
             ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'T1–T2 · Form Penolakan Dokumen (KTP)',
+            subtitle: 'tolak_dokumen_sheet.dart (Validasi Alasan)',
+            badge: const PvBadge(label: 'T1–T2', variant: PvBadgeVariant.rejected, compact: true),
+            onTap: () => TolakDokumenSheet.show(context, jenisDokumen: 'KTP'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'T3 · Verifikasi Berkas (Siap Konfirmasi Tolak)',
+            subtitle: 'verifikasi_berkas_screen.dart + konfirmasi_tolak_dialog.dart',
+            badge: const PvBadge(label: 'T3', variant: PvBadgeVariant.rejected, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/verifikasi-berkas/siap-tolak'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'T4 · Berkas Perlu Revisi (Ditolak Tersimpan)',
+            subtitle: 'verifikasi_berkas_screen.dart + Banner & Snackbar',
+            badge: const PvBadge(label: 'T4', variant: PvBadgeVariant.rejected, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/verifikasi-berkas/perlu-revisi'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'FV1–FV11 · Fast Verify Berkas',
+            subtitle: 'fast_verify_screen.dart (24 pendaftar antrean)',
+            badge: const PvBadge(label: 'FV1–11', variant: PvBadgeVariant.info, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/fast-verify-berkas'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'FV9 · Fast Verify Selesai',
+            subtitle: 'fast_verify_selesai_screen.dart (18 Valid · 6 Perlu Revisi)',
+            badge: const PvBadge(label: 'FV9', variant: PvBadgeVariant.approved, compact: true),
+            onTap: () => Navigator.of(context).pushNamed('/fast-verify-berkas/selesai'),
           ),
           const SizedBox(height: AppSpacing.space24),
           const Text('Komponen & Tema (lib/core)', style: AppTextStyles.label),

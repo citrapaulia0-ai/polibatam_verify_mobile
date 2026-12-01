@@ -4,8 +4,12 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/pv_app_bar.dart';
+import '../../../../core/widgets/pv_bottom_sheet.dart';
 import '../../../../core/widgets/pv_button.dart';
 import '../../domain/models/pendaftar.dart';
+import '../widgets/berkas_perlu_revisi_banner.dart';
+import '../widgets/konfirmasi_tolak_dialog.dart';
+import '../widgets/tolak_dokumen_sheet.dart';
 import '../widgets/verifikasi_data_formulir_card.dart';
 import '../widgets/verifikasi_dokumen_section.dart';
 import '../widgets/verifikasi_header_card.dart';
@@ -15,7 +19,7 @@ import '../widgets/verifikasi_riwayat_section.dart';
 import '../widgets/verifikasi_status_kuota_row.dart';
 import 'zoom_dokumen_screen.dart';
 
-/// V1, V3, V4, V5 · Halaman Verifikasi Berkas pendaftar.
+/// V1, V3, V4, V5, T1–T4 · Halaman Verifikasi Berkas pendaftar.
 class VerifikasiBerkasScreen extends StatefulWidget {
   const VerifikasiBerkasScreen({
     super.key,
@@ -74,7 +78,7 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
   }
 
   Future<void> _openZoomDokumen(int index) async {
-    await Navigator.of(context).push(
+    final result = await Navigator.of(context).push<ZoomDokumenResult>(
       MaterialPageRoute(
         builder: (_) => ZoomDokumenScreen(
           pendaftar: _pendaftar,
@@ -82,9 +86,124 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
         ),
       ),
     );
+    if (!mounted || result == null) return;
+    if (result.action == ZoomDokumenAction.valid) {
+      _markDokumenValid(result.dokumenIndex);
+    } else if (result.action == ZoomDokumenAction.tolak) {
+      await _openTolakDokumenSheet(result.dokumenIndex);
+    }
+  }
+
+  Future<void> _openDokumenActionSheet(int index) async {
+    final doc = _pendaftar.dokumen[index];
+    final action = await PvBottomSheet.show<String>(
+      context,
+      title: 'Aksi Dokumen \u00b7 ${doc.kode}',
+      subtitle: 'Pilih tindakan untuk dokumen ${doc.kode}',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PvButton(
+            label: 'Lihat / Perbesar Dokumen',
+            variant: PvButtonVariant.secondary,
+            isFullWidth: true,
+            onPressed: () => Navigator.of(context).pop('zoom'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvButton(
+            label: 'Tandai Valid',
+            variant: PvButtonVariant.primary,
+            isFullWidth: true,
+            onPressed: () => Navigator.of(context).pop('valid'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvButton(
+            label: 'Tolak Dokumen',
+            variant: PvButtonVariant.danger,
+            isFullWidth: true,
+            onPressed: () => Navigator.of(context).pop('tolak'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'zoom') {
+      await _openZoomDokumen(index);
+    } else if (action == 'valid') {
+      _markDokumenValid(index);
+    } else if (action == 'tolak') {
+      await _openTolakDokumenSheet(index);
+    }
+  }
+
+  void _markDokumenValid(int index) {
+    setState(() {
+      final updatedDocs = List<DokumenPendaftar>.from(_pendaftar.dokumen);
+      updatedDocs[index] = updatedDocs[index].copyWith(
+        status: StatusDokumen.valid,
+        alasanPenolakan: const [],
+        clearCatatanPenolakan: true,
+      );
+      _pendaftar = _pendaftar.copyWith(dokumen: updatedDocs);
+    });
+  }
+
+  Future<void> _openTolakDokumenSheet(int index) async {
+    final doc = _pendaftar.dokumen[index];
+    final result = await TolakDokumenSheet.show(
+      context,
+      jenisDokumen: doc.kode,
+      initialAlasan: doc.alasanPenolakan,
+      initialCatatan: doc.catatanPenolakan,
+    );
+    if (!mounted || result == null) return;
+
+    setState(() {
+      final updatedDocs = List<DokumenPendaftar>.from(_pendaftar.dokumen);
+      updatedDocs[index] = doc.copyWith(
+        status: StatusDokumen.ditolak,
+        alasanPenolakan: result.alasan,
+        catatanPenolakan: result.catatan,
+      );
+      _pendaftar = _pendaftar.copyWith(dokumen: updatedDocs);
+    });
+  }
+
+  String _buildTolakRiwayatDeskripsi() {
+    final ringkasan = _pendaftar.dokumen
+        .where((doc) => doc.status == StatusDokumen.ditolak)
+        .map((doc) {
+      final alasan = doc.alasanPenolakan.isNotEmpty
+          ? doc.alasanPenolakan.join(', ')
+          : 'Tidak memenuhi kriteria';
+      final catatan =
+          (doc.catatanPenolakan != null && doc.catatanPenolakan!.isNotEmpty)
+              ? ' (${doc.catatanPenolakan})'
+              : '';
+      return '${doc.kode} ditolak: $alasan$catatan';
+    }).join('; ');
+    return 'Berkas Perlu Revisi \u00b7 $ringkasan';
   }
 
   Future<void> _handleSelesaikan() async {
+    if (_pendaftar.adaDokumenDitolak) {
+      final confirmed = await KonfirmasiTolakDialog.show(context, _pendaftar);
+      if (!confirmed || !mounted) return;
+
+      setState(() {
+        _pendaftar = _pendaftar.copyWith(
+          statusBerkas: StatusBerkas.perluRevisi,
+          statusKuota: StatusKuota.belumDitempatkan,
+          kuotaLabel: 'Belum ditempatkan',
+          riwayatWaktu: 'Rina Lestari \u00b7 18 Nov 2026 10:42',
+          riwayatDeskripsi: _buildTolakRiwayatDeskripsi(),
+        );
+      });
+
+      _showSavedSnackbar();
+      return;
+    }
+
     final confirmed =
         await VerifikasiKonfirmasiDialog.show(context, _pendaftar);
     if (!confirmed || !mounted) return;
@@ -113,6 +232,8 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
   @override
   Widget build(BuildContext context) {
     final isValid = _pendaftar.statusBerkas == StatusBerkas.valid;
+    final isPerluRevisi = _pendaftar.statusBerkas == StatusBerkas.perluRevisi;
+    final isDiajukan = _pendaftar.statusBerkas == StatusBerkas.diajukan;
     final isDaftarTunggu = _pendaftar.statusKuota == StatusKuota.daftarTunggu;
 
     return Scaffold(
@@ -143,14 +264,20 @@ class _VerifikasiBerkasScreenState extends State<VerifikasiBerkasScreen> {
                 pendaftar: _pendaftar,
                 showStatusInline: !isValid && !isDaftarTunggu,
                 onTapDokumen: _openZoomDokumen,
+                onLongPressDokumen:
+                    isDiajukan ? _openDokumenActionSheet : null,
               ),
+              if (isPerluRevisi) ...[
+                const SizedBox(height: AppSpacing.space12),
+                const BerkasPerluRevisiBanner(),
+              ],
               if (isValid && !isDaftarTunggu) ...[
                 const SizedBox(height: AppSpacing.space12),
                 VerifikasiKuotaBanner(pendaftar: _pendaftar),
               ],
               const SizedBox(height: AppSpacing.space16),
               VerifikasiRiwayatSection(pendaftar: _pendaftar),
-              if (!isValid) ...[
+              if (isDiajukan) ...[
                 const SizedBox(height: AppSpacing.space20),
                 PvButton(
                   label: 'Selesaikan verifikasi',
