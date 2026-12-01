@@ -18,7 +18,14 @@ import 'features/auth/presentation/screens/login_error_screen.dart';
 import 'features/auth/presentation/screens/login_screen.dart';
 import 'features/auth/presentation/screens/logout_dialog.dart';
 import 'features/auth/presentation/screens/splash_screen.dart';
+import 'features/auth/presentation/screens/two_factor_screen.dart';
+import 'features/notifikasi/presentation/screens/notifikasi_screen.dart';
+import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
+import 'features/verifikasi_berkas/verifikasi_berkas.dart';
+import 'system/widgets/akses_ditolak_screen.dart';
+import 'system/widgets/konflik_409_screen.dart';
+import 'system/widgets/tanpa_koneksi_screen.dart';
 import 'system/widgets/tidak_ditemukan_404_screen.dart';
 
 void main() {
@@ -112,10 +119,124 @@ class _PreviewLauncherScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.space8),
           PvListItem(
+            title: 'L5 · Verifikasi 2FA',
+            subtitle: 'two_factor_screen.dart (HM-04)',
+            badge: const PvBadge(label: 'HM-04', variant: PvBadgeVariant.info, compact: true),
+            onTap: () => _open(context, const TwoFactorScreen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'N1 · Notifikasi',
+            subtitle: 'notifikasi_screen.dart (HM-05)',
+            badge: const PvBadge(label: 'HM-05', variant: PvBadgeVariant.info, compact: true),
+            onTap: () => _open(context, const NotifikasiScreen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
             title: 'R6 · Konfirmasi Logout',
             subtitle: 'logout_dialog.dart (HM-07)',
             badge: const PvBadge(label: 'HM-07', variant: PvBadgeVariant.pending, compact: true),
             onTap: () => LogoutDialog.show(context),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'R2 · Profil Akun',
+            subtitle: 'profil_screen.dart (HM-06)',
+            badge: const PvBadge(label: 'HM-06', variant: PvBadgeVariant.info, compact: true),
+            onTap: () => _open(context, const ProfilScreen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'H2 · 404 Halaman Tidak Ditemukan',
+            subtitle: 'tidak_ditemukan_404_screen.dart',
+            badge: const PvBadge(label: '404', variant: PvBadgeVariant.rejected, compact: true),
+            onTap: () => _open(context, const TidakDitemukan404Screen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'C1 · Konflik Data 409',
+            subtitle: 'konflik_409_screen.dart (HM-33)',
+            badge: const PvBadge(label: 'HM-33', variant: PvBadgeVariant.pending, compact: true),
+            onTap: () => _open(context, const Konflik409Screen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'C2 · Tanpa Koneksi',
+            subtitle: 'tanpa_koneksi_screen.dart (HM-35)',
+            badge: const PvBadge(label: 'HM-35', variant: PvBadgeVariant.pending, compact: true),
+            onTap: () => _open(context, const TanpaKoneksiScreen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'C3 · Akses Ditolak 403',
+            subtitle: 'akses_ditolak_screen.dart (HM-36)',
+            badge: const PvBadge(label: 'HM-36', variant: PvBadgeVariant.rejected, compact: true),
+            onTap: () => _open(context, const AksesDitolakScreen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'P1 · Daftar Pendaftaran',
+            subtitle: 'pendaftaran_screen.dart (Filter & Fast Verify)',
+            badge: const PvBadge(label: 'P1', variant: PvBadgeVariant.info, compact: true),
+            onTap: () => _open(context, const PendaftaranScreen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'P3 · Pendaftaran Kosong',
+            subtitle: 'pendaftaran_screen.dart (Empty State)',
+            badge: const PvBadge(label: 'P3', variant: PvBadgeVariant.neutral, compact: true),
+            onTap: () => _open(
+              context,
+              const PendaftaranScreen(
+                initialQuery: 'xyz123',
+                initialStatus: PendaftaranStatusFilter.perluRevisi,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'P5 · Filter Status Diajukan',
+            subtitle: 'pendaftaran_screen.dart (Diajukan baru)',
+            badge: const PvBadge(label: 'P5', variant: PvBadgeVariant.pending, compact: true),
+            onTap: () => _open(
+              context,
+              const PendaftaranScreen(
+                initialStatus: PendaftaranStatusFilter.diajukanBaru,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'V1 · Verifikasi Berkas (Diajukan)',
+            subtitle: 'verifikasi_berkas_screen.dart (Andi Pratama)',
+            badge: const PvBadge(label: 'V1', variant: PvBadgeVariant.pending, compact: true),
+            onTap: () => _open(
+              context,
+              const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyV1),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'V4 · Diterima & Masuk Kuota',
+            subtitle: 'verifikasi_berkas_screen.dart + Snackbar tersimpan',
+            badge: const PvBadge(label: 'V4', variant: PvBadgeVariant.approved, compact: true),
+            onTap: () => _open(
+              context,
+              const VerifikasiBerkasScreen(
+                pendaftar: Pendaftar.dummyV4,
+                showSavedSnackbarOnOpen: true,
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'V5 · Menunggu Kuota (Daftar Tunggu)',
+            subtitle: 'verifikasi_berkas_screen.dart (Eko Saputra)',
+            badge: const PvBadge(label: 'V5', variant: PvBadgeVariant.neutral, compact: true),
+            onTap: () => _open(
+              context,
+              const VerifikasiBerkasScreen(pendaftar: Pendaftar.dummyV5),
+            ),
           ),
           const SizedBox(height: AppSpacing.space24),
           const Text('Komponen & Tema (lib/core)', style: AppTextStyles.label),

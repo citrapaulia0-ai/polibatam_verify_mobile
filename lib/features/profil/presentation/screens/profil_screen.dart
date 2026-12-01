@@ -36,7 +36,7 @@ class ProfilScreen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.background,
       appBar: PvAppBar(
         title: 'Profil Akun',
         onBackPressed: onBackPressed,
