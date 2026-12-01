@@ -23,6 +23,11 @@ import 'features/fast_verify_berkas/fast_verify_berkas.dart';
 import 'features/notifikasi/presentation/screens/notifikasi_screen.dart';
 import 'features/pendaftaran/presentation/screens/pendaftaran_screen.dart';
 import 'features/profil/presentation/screens/profil_screen.dart';
+import 'features/refund/data/refund_dummy_data.dart';
+import 'features/refund/domain/models/refund_application.dart';
+import 'features/refund/presentation/screens/refund_detail_screen.dart';
+import 'features/refund/presentation/screens/refund_list_screen.dart';
+import 'features/refund/presentation/widgets/refund_confirmation_dialog.dart';
 import 'features/verifikasi_berkas/domain/models/pendaftar.dart';
 import 'features/verifikasi_berkas/presentation/screens/verifikasi_berkas_screen.dart';
 import 'features/verifikasi_berkas/presentation/screens/zoom_dokumen_screen.dart';
@@ -437,6 +442,99 @@ class _PreviewLauncherScreen extends StatelessWidget {
             ),
             onTap: () =>
                 Navigator.of(context).pushNamed('/fast-verify-berkas/selesai'),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'RF1 · Daftar Pengajuan Refund',
+            subtitle: 'Pencarian, filter status, dan filter kategori',
+            badge: const PvBadge(
+              label: 'RF1',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
+            onTap: () => _open(context, const RefundListScreen()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'RF2 · Detail Pengajuan Refund',
+            subtitle: 'Detail Fajar Nugroho · Diajukan',
+            badge: const PvBadge(
+              label: 'RF2',
+              variant: PvBadgeVariant.pending,
+              compact: true,
+            ),
+            onTap: () => _open(
+              context,
+              RefundDetailScreen(application: RefundDummyData.fajar()),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'RF3 · Konfirmasi Proses Refund',
+            subtitle: 'Dialog konfirmasi perubahan status',
+            badge: const PvBadge(
+              label: 'RF3',
+              variant: PvBadgeVariant.pending,
+              compact: true,
+            ),
+            onTap: () =>
+                RefundConfirmationDialog.show(context, RefundDummyData.fajar()),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'RF4 · Refund Diproses',
+            subtitle: 'Detail Fajar Nugroho · Bukti belum diunggah',
+            badge: const PvBadge(
+              label: 'RF4',
+              variant: PvBadgeVariant.info,
+              compact: true,
+            ),
+            onTap: () => _open(
+              context,
+              RefundDetailScreen(
+                application: RefundDummyData.fajar(
+                  status: RefundStatus.diproses,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'RF5 · Bukti Transfer Terunggah',
+            subtitle: 'Detail Fajar Nugroho · Bukti contoh untuk preview',
+            badge: const PvBadge(
+              label: 'RF5',
+              variant: PvBadgeVariant.approved,
+              compact: true,
+            ),
+            onTap: () => _open(
+              context,
+              RefundDetailScreen(
+                application: RefundDummyData.fajar(
+                  status: RefundStatus.diproses,
+                  includePreviewEvidence: true,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.space8),
+          PvListItem(
+            title: 'RF6 · Dana Dikembalikan',
+            subtitle: 'Detail Fajar Nugroho · Refund selesai',
+            badge: const PvBadge(
+              label: 'RF6',
+              variant: PvBadgeVariant.approved,
+              compact: true,
+            ),
+            onTap: () => _open(
+              context,
+              RefundDetailScreen(
+                application: RefundDummyData.fajar(
+                  status: RefundStatus.danaDikembalikan,
+                  includePreviewEvidence: true,
+                ),
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.space24),
           const Text('Komponen & Tema (lib/core)', style: AppTextStyles.label),
